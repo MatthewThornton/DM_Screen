@@ -1,21 +1,33 @@
-import { Accordion, Badge, Card, Divider, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Accordion, Alert, Badge, Card, Divider, Group, Select, SimpleGrid, Skeleton, Stack, Text, Title } from '@mantine/core'
+import { IconSearch } from '@tabler/icons-react'
+import { useMemo, useState } from 'react'
+import { RichText } from '../components/RichText'
+import { loadMonsters, type Ability, type Monster, type StatBlockEntry } from '../data/srd'
+import { useSrd } from '../data/srd/useSrd'
+import {
+  crLine,
+  formatCr,
+  immunitiesLine,
+  initiativeLine,
+  modifier,
+  sensesLine,
+  signed,
+  skillsLine,
+} from './statBlockFormat'
 
-// An original example creature, not taken from any published book.
-const ABILITIES = [
-  { name: 'STR', score: 16 },
-  { name: 'DEX', score: 12 },
-  { name: 'CON', score: 15 },
-  { name: 'INT', score: 5 },
-  { name: 'WIS', score: 13 },
-  { name: 'CHA', score: 6 },
+const DEFAULT_MONSTER = 'aboleth'
+
+const ABILITIES: { key: Ability; label: string }[] = [
+  { key: 'str', label: 'STR' },
+  { key: 'dex', label: 'DEX' },
+  { key: 'con', label: 'CON' },
+  { key: 'int', label: 'INT' },
+  { key: 'wis', label: 'WIS' },
+  { key: 'cha', label: 'CHA' },
 ]
 
-const mod = (score: number) => {
-  const m = Math.floor((score - 10) / 2)
-  return m >= 0 ? `+${m}` : `${m}`
-}
-
-function Property({ label, value }: { label: string; value: string }) {
+function Property({ label, value }: { label: string; value?: string }) {
+  if (!value) return null
   return (
     <Text size="sm">
       <Text span fw={700} c="crimson.3">
@@ -26,78 +38,144 @@ function Property({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function StatBlock() {
+const rule = <Divider my="xs" color="crimson.8" size="sm" />
+
+function Entries({ value, label, entries }: { value: string; label: string; entries: StatBlockEntry[] }) {
+  if (!entries.length) return null
   return (
-    <Card h="100%">
-      <Group justify="space-between" align="flex-start">
+    <Accordion.Item value={value}>
+      <Accordion.Control>
+        {label}{' '}
+        <Text span size="xs" c="dimmed">
+          ({entries.length})
+        </Text>
+      </Accordion.Control>
+      <Accordion.Panel>
+        {entries.map((e) => (
+          <RichText key={e.name} text={e.desc} lead={e.usage ? `${e.name} (${e.usage}).` : `${e.name}.`} />
+        ))}
+      </Accordion.Panel>
+    </Accordion.Item>
+  )
+}
+
+function MonsterBlock({ m }: { m: Monster }) {
+  return (
+    <>
+      <Group justify="space-between" align="flex-start" wrap="nowrap">
         <div>
           <Title order={3} c="crimson.4">
-            Bog Lurker
+            {m.name}
           </Title>
           <Text size="sm" fs="italic" c="dimmed">
-            Large monstrosity, unaligned
+            {m.size} {m.type}, {m.alignment}
           </Text>
         </div>
-        <Badge color="gold" variant="filled" c="dark.9">
-          CR 3
+        <Badge color="gold" variant="filled" c="dark.9" style={{ flexShrink: 0 }}>
+          CR {formatCr(m.cr)}
         </Badge>
       </Group>
 
-      <Divider my="xs" color="crimson.8" size="sm" />
+      {rule}
       <Stack gap={2}>
-        <Property label="Armor Class" value="13 (natural armor)" />
-        <Property label="Hit Points" value="59 (7d10 + 21)" />
-        <Property label="Speed" value="20 ft., swim 40 ft." />
+        <Group gap="lg">
+          <Property label="AC" value={m.acNote ? `${m.ac} (${m.acNote})` : String(m.ac)} />
+          <Property label="Initiative" value={initiativeLine(m)} />
+        </Group>
+        <Property label="HP" value={`${m.hp} (${m.hpFormula})`} />
+        <Property label="Speed" value={m.speed} />
       </Stack>
-      <Divider my="xs" color="crimson.8" size="sm" />
+      {rule}
 
       <SimpleGrid cols={6} spacing={4}>
-        {ABILITIES.map((a) => (
-          <Stack key={a.name} gap={0} align="center">
-            <Text size="xs" fw={700} c="crimson.3">
-              {a.name}
-            </Text>
-            <Text size="sm">
-              {a.score} ({mod(a.score)})
-            </Text>
-          </Stack>
-        ))}
-      </SimpleGrid>
-
-      <Divider my="xs" color="crimson.8" size="sm" />
-      <Stack gap={2}>
-        <Property label="Skills" value="Stealth +5, Perception +3" />
-        <Property label="Senses" value="darkvision 60 ft., passive Perception 13" />
-        <Property label="Languages" value="—" />
-      </Stack>
-
-      <Accordion mt="sm" variant="separated" defaultValue="actions">
-        <Accordion.Item value="traits">
-          <Accordion.Control>Traits</Accordion.Control>
-          <Accordion.Panel>
-            <Text size="sm">
-              <b>Murk Camouflage.</b> While submerged in muddy water, the lurker has advantage on Stealth checks.
-            </Text>
-          </Accordion.Panel>
-        </Accordion.Item>
-        <Accordion.Item value="actions">
-          <Accordion.Control>Actions</Accordion.Control>
-          <Accordion.Panel>
-            <Stack gap="xs">
-              <Text size="sm">
-                <b>Multiattack.</b> The lurker makes one Bite and one Tendril attack.
+        {ABILITIES.map(({ key, label }) => {
+          const score = m.abilities[key]
+          const save = m.saves[key] ?? modifier(score)
+          return (
+            <Stack key={key} gap={0} align="center">
+              <Text size="xs" fw={700} c="crimson.3">
+                {label}
               </Text>
-              <Text size="sm">
-                <b>Bite.</b> <i>Melee Weapon Attack:</i> +5 to hit, reach 5 ft. <i>Hit:</i> 12 (2d8 + 3) piercing.
+              <Text size="sm" fw={600}>
+                {score}
               </Text>
-              <Text size="sm">
-                <b>Tendril.</b> <i>Melee Weapon Attack:</i> +5 to hit, reach 10 ft. <i>Hit:</i> 7 (1d8 + 3)
-                bludgeoning, and the target is grappled (escape DC 13).
+              <Text size="xs" c="dimmed">
+                {signed(modifier(score))} / {signed(save)}
               </Text>
             </Stack>
-          </Accordion.Panel>
-        </Accordion.Item>
+          )
+        })}
+      </SimpleGrid>
+      <Text size="xs" c="dimmed" ta="center" mt={2}>
+        score · modifier / save
+      </Text>
+
+      {rule}
+      <Stack gap={2}>
+        <Property label="Skills" value={skillsLine(m)} />
+        <Property label="Vulnerabilities" value={m.vulnerabilities.join(', ')} />
+        <Property label="Resistances" value={m.resistances.join(', ')} />
+        <Property label="Immunities" value={immunitiesLine(m)} />
+        <Property label="Gear" value={m.gear} />
+        <Property label="Senses" value={sensesLine(m)} />
+        <Property label="Languages" value={m.languages || 'None'} />
+        <Property label="CR" value={crLine(m)} />
+      </Stack>
+
+      <Accordion mt="sm" variant="separated" multiple defaultValue={['actions']}>
+        <Entries value="traits" label="Traits" entries={m.traits} />
+        <Entries value="actions" label="Actions" entries={m.actions} />
+        <Entries value="bonus" label="Bonus Actions" entries={m.bonusActions} />
+        <Entries value="reactions" label="Reactions" entries={m.reactions} />
+        <Entries value="legendary" label="Legendary Actions" entries={m.legendaryActions} />
       </Accordion>
+    </>
+  )
+}
+
+export function StatBlock() {
+  const { data: monsters, error } = useSrd(loadMonsters)
+  const [id, setId] = useState<string | null>(DEFAULT_MONSTER)
+
+  const options = useMemo(
+    () =>
+      (monsters ?? [])
+        .map((m) => ({ value: m.id, label: `${m.name} (CR ${formatCr(m.cr)})` }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [monsters],
+  )
+  const monster = monsters?.find((m) => m.id === id)
+
+  return (
+    <Card h="100%">
+      <Select
+        mb="sm"
+        size="xs"
+        searchable
+        selectFirstOptionOnChange
+        limit={50}
+        placeholder="Find a monster…"
+        nothingFoundMessage="No SRD monster by that name"
+        leftSection={<IconSearch size={14} />}
+        data={options}
+        value={id}
+        onChange={setId}
+        disabled={!monsters}
+        aria-label="Monster"
+      />
+      {error && (
+        <Alert color="crimson" title="Couldn't load monsters">
+          {error.message}
+        </Alert>
+      )}
+      {!monsters && !error && (
+        <Stack gap="xs">
+          <Skeleton h={28} w="60%" />
+          <Skeleton h={14} w="40%" />
+          <Skeleton h={160} />
+        </Stack>
+      )}
+      {monster && <MonsterBlock m={monster} />}
     </Card>
   )
 }

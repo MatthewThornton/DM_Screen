@@ -1,9 +1,10 @@
-import { ActionIcon, AppShell, Badge, Grid, Group, Text, TextInput, Title } from '@mantine/core'
+import { ActionIcon, AppShell, Badge, Grid, Group, Stack, Text, TextInput, Title } from '@mantine/core'
 import { srdMeta } from './data/srd'
 import { IconSearch, IconSettings, IconShieldHalfFilled } from '@tabler/icons-react'
 import { Conditions } from './widgets/Conditions'
 import { DiceRoller } from './widgets/DiceRoller'
 import { InitiativeTracker } from './widgets/InitiativeTracker'
+import { MagicRules } from './widgets/MagicRules'
 import { PartyOverview } from './widgets/PartyOverview'
 import { SessionNotes } from './widgets/SessionNotes'
 import { StatBlock } from './widgets/StatBlock'
@@ -43,11 +44,14 @@ function App() {
 
       <AppShell.Main>
         <Grid>
-          <Grid.Col span={{ base: 12, md: 8 }}>
-            <InitiativeTracker />
+          <Grid.Col span={{ base: 12, md: 7 }}>
+            <Stack gap="md">
+              <InitiativeTracker />
+              <DiceRoller />
+            </Stack>
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 4 }}>
-            <DiceRoller />
+          <Grid.Col span={{ base: 12, md: 5 }}>
+            <MagicRules />
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 5 }}>
             <StatBlock />

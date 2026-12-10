@@ -1,20 +1,22 @@
 import { ActionIcon, AppShell, Badge, Grid, Group, Stack, Text, TextInput, Title } from '@mantine/core'
 import { srdMeta } from './data/srd'
 import { DICE_OVERLAY_ID } from './dice/diceBox'
+import { PartyProvider } from './party/PartyProvider'
 import { SelectedMonsterProvider } from './state/selectedMonster'
 import { IconSearch, IconSettings, IconShieldHalfFilled } from '@tabler/icons-react'
 import { ActionRules } from './widgets/ActionRules'
 import { Conditions } from './widgets/Conditions'
 import { DiceRoller } from './widgets/DiceRoller'
-import { InitiativeTracker } from './widgets/InitiativeTracker'
 import { MagicRules } from './widgets/MagicRules'
 import { MobAttacks } from './widgets/MobAttacks'
 import { PartyOverview } from './widgets/PartyOverview'
+import { PartySetup } from './widgets/PartySetup'
 import { SessionNotes } from './widgets/SessionNotes'
 import { StatBlock } from './widgets/StatBlock'
 
 function App() {
   return (
+    <PartyProvider>
     <SelectedMonsterProvider initial="aboleth">
     <AppShell header={{ height: 60 }} padding="md">
       <AppShell.Header
@@ -49,22 +51,19 @@ function App() {
 
       <AppShell.Main>
         <Grid>
-          <Grid.Col span={{ base: 12, md: 7 }}>
+          <Grid.Col span={{ base: 12, md: 5 }}>
             <Stack gap="md">
-              <InitiativeTracker />
               <DiceRoller />
+              <StatBlock />
             </Stack>
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 5 }}>
-            <MagicRules />
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 5 }}>
-            <StatBlock />
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 7 }}>
             <Grid>
               <Grid.Col span={12}>
                 <PartyOverview />
+              </Grid.Col>
+              <Grid.Col span={12}>
+                <MagicRules />
               </Grid.Col>
               <Grid.Col span={12}>
                 <ActionRules />
@@ -74,6 +73,9 @@ function App() {
               </Grid.Col>
               <Grid.Col span={{ base: 12, lg: 6 }}>
                 <SessionNotes />
+              </Grid.Col>
+              <Grid.Col span={12}>
+                <PartySetup />
               </Grid.Col>
             </Grid>
           </Grid.Col>
@@ -89,6 +91,7 @@ function App() {
       <div id={DICE_OVERLAY_ID} />
     </AppShell>
     </SelectedMonsterProvider>
+    </PartyProvider>
   )
 }
 

@@ -7,7 +7,9 @@ import {
   criticalDamage,
   formatDamage,
   parseDamage,
+  preRoll,
   resolveTarget,
+  scriptedD20,
   statBlockAttacks,
   type MobAttacker,
   type MobTarget,
@@ -137,4 +139,66 @@ test('stat block attacks parse from SRD monsters', () => {
       expect(averageDamage(d!), `${m.id} ${a.name}`).toBe(a.averagePrinted)
     }
   }
+})
+
+describe('Shield', () => {
+  test('active: +5 AC against every attack', () => {
+    // AC 15 + 5 = 20. Totals 19 (miss) and 20 (hit).
+    const r = resolveTarget(target({ attacks: 2, shield: 'active' }), skeletons, dice(14, 15))
+    expect(r.attacks.map((a) => [a.outcome, a.shielded])).toEqual([
+      ['miss', true],
+      ['hit', true],
+    ])
+  })
+
+  test('reaction: the volley pauses on the first hit Shield could stop', () => {
+    // AC 15. Attack 1: 8 + 5 = 13 miss. Attack 2: 12 + 5 = 17 hits but < 20 -> ask the player.
+    const rolls = [8, 12, 14, 16]
+    const r = resolveTarget(target({ attacks: 4, shield: 'reaction' }), skeletons, scriptedD20(rolls))
+    expect(r.pendingShieldAt).toBe(2)
+    expect(r.attacks.map((a) => a.outcome)).toEqual(['miss', 'hit']) // attack 2 shown, not yet counted
+    expect(r.damage).toBe(0)
+    expect(r.hits).toBe(0)
+  })
+
+  test('reaction: casting turns that hit into a miss and +5 holds for the rest', () => {
+    const rolls = [8, 12, 14, 16]
+    const r = resolveTarget(target({ attacks: 4, shield: 'reaction' }), skeletons, scriptedD20(rolls), { declined: [], castAt: 2 })
+    expect(r.pendingShieldAt).toBeUndefined()
+    expect(r.attacks.map((a) => [a.outcome, a.shielded, a.shieldCast ?? false])).toEqual([
+      ['miss', false, false],
+      ['miss', true, true],
+      ['miss', true, false], // 19 vs 20
+      ['hit', true, false], // 21 vs 20
+    ])
+    expect(r.shieldCastAt).toBe(2)
+    expect(r.damage).toBe(6)
+  })
+
+  test('reaction: taking the hit keeps the Reaction, so the player is asked again later', () => {
+    const rolls = [12, 3, 13]
+    const first = resolveTarget(target({ attacks: 3, shield: 'reaction' }), skeletons, scriptedD20(rolls))
+    expect(first.pendingShieldAt).toBe(1)
+    const second = resolveTarget(target({ attacks: 3, shield: 'reaction' }), skeletons, scriptedD20(rolls), { declined: [1] })
+    expect(second.attacks.map((a) => a.outcome)).toEqual(['hit', 'miss', 'hit'])
+    expect(second.pendingShieldAt).toBe(3)
+    expect(second.damage).toBe(6)
+  })
+
+  test('reaction: no question for a natural 20 or a hit that beats AC + 5', () => {
+    const r = resolveTarget(target({ attacks: 2, shield: 'reaction' }), skeletons, scriptedD20([20, 15]))
+    expect(r.attacks.map((a) => a.outcome)).toEqual(['crit', 'hit'])
+    expect(r.pendingShieldAt).toBeUndefined()
+  })
+
+  test('preRoll gives two dice per attack', () => {
+    expect(preRoll(3, () => 7)).toEqual([7, 7, 7, 7, 7, 7])
+  })
+
+  test('a shielded miss keeps the cloak up', () => {
+    // Cloak: dis (12, 13) -> 12 + 5 = 17 hits AC 15, Shield turns it into a miss; cloak stays up.
+    const r = resolveTarget(target({ attacks: 1, shield: 'reaction', displacement: true }), skeletons, dice(12, 13), { declined: [], castAt: 1 })
+    expect(r.attacks[0]).toMatchObject({ outcome: 'miss', displaced: true, shieldCast: true })
+    expect(r.cloakDroppedAt).toBeUndefined()
+  })
 })

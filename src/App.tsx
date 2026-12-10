@@ -1,17 +1,21 @@
 import { ActionIcon, AppShell, Badge, Grid, Group, Stack, Text, TextInput, Title } from '@mantine/core'
 import { srdMeta } from './data/srd'
 import { DICE_OVERLAY_ID } from './dice/diceBox'
+import { SelectedMonsterProvider } from './state/selectedMonster'
 import { IconSearch, IconSettings, IconShieldHalfFilled } from '@tabler/icons-react'
+import { ActionRules } from './widgets/ActionRules'
 import { Conditions } from './widgets/Conditions'
 import { DiceRoller } from './widgets/DiceRoller'
 import { InitiativeTracker } from './widgets/InitiativeTracker'
 import { MagicRules } from './widgets/MagicRules'
+import { MobAttacks } from './widgets/MobAttacks'
 import { PartyOverview } from './widgets/PartyOverview'
 import { SessionNotes } from './widgets/SessionNotes'
 import { StatBlock } from './widgets/StatBlock'
 
 function App() {
   return (
+    <SelectedMonsterProvider initial="aboleth">
     <AppShell header={{ height: 60 }} padding="md">
       <AppShell.Header
         style={{
@@ -62,6 +66,9 @@ function App() {
               <Grid.Col span={12}>
                 <PartyOverview />
               </Grid.Col>
+              <Grid.Col span={12}>
+                <ActionRules />
+              </Grid.Col>
               <Grid.Col span={{ base: 12, lg: 6 }}>
                 <Conditions />
               </Grid.Col>
@@ -69,6 +76,9 @@ function App() {
                 <SessionNotes />
               </Grid.Col>
             </Grid>
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <MobAttacks />
           </Grid.Col>
         </Grid>
         <Text component="footer" size="xs" c="dimmed" ta="center" mt="xl" mb="xs" maw={900} mx="auto">
@@ -78,6 +88,7 @@ function App() {
       {/* 3D dice roll across the whole screen (see src/dice/diceBox.ts). */}
       <div id={DICE_OVERLAY_ID} />
     </AppShell>
+    </SelectedMonsterProvider>
   )
 }
 

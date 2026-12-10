@@ -1,9 +1,10 @@
 import { Accordion, Alert, Badge, Card, Divider, Group, Select, SimpleGrid, Skeleton, Stack, Text, Title } from '@mantine/core'
 import { IconSearch } from '@tabler/icons-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { RichText } from '../components/RichText'
 import { loadMonsters, type Ability, type Monster, type StatBlockEntry } from '../data/srd'
 import { useSrd } from '../data/srd/useSrd'
+import { useSelectedMonster } from '../state/selectedMonster'
 import {
   crLine,
   formatCr,
@@ -14,8 +15,6 @@ import {
   signed,
   skillsLine,
 } from './statBlockFormat'
-
-const DEFAULT_MONSTER = 'aboleth'
 
 const ABILITIES: { key: Ability; label: string }[] = [
   { key: 'str', label: 'STR' },
@@ -135,7 +134,7 @@ function MonsterBlock({ m }: { m: Monster }) {
 
 export function StatBlock() {
   const { data: monsters, error } = useSrd(loadMonsters)
-  const [id, setId] = useState<string | null>(DEFAULT_MONSTER)
+  const { monsterId: id, setMonsterId: setId } = useSelectedMonster()
 
   const options = useMemo(
     () =>

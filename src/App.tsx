@@ -1,8 +1,72 @@
+import { ActionIcon, AppShell, Badge, Grid, Group, TextInput, Title } from '@mantine/core'
+import { IconSearch, IconSettings, IconShieldHalfFilled } from '@tabler/icons-react'
+import { Conditions } from './widgets/Conditions'
+import { DiceRoller } from './widgets/DiceRoller'
+import { InitiativeTracker } from './widgets/InitiativeTracker'
+import { PartyOverview } from './widgets/PartyOverview'
+import { SessionNotes } from './widgets/SessionNotes'
+import { StatBlock } from './widgets/StatBlock'
+
 function App() {
   return (
-    <main>
-      <h1>DM Screen</h1>
-    </main>
+    <AppShell header={{ height: 60 }} padding="md">
+      <AppShell.Header
+        style={{
+          background: 'linear-gradient(90deg, var(--mantine-color-dark-9), var(--mantine-color-crimson-9))',
+          borderBottom: '1px solid var(--mantine-color-crimson-8)',
+        }}
+      >
+        <Group h="100%" px="md" justify="space-between">
+          <Group gap="xs">
+            <IconShieldHalfFilled size={28} color="var(--mantine-color-gold-4)" />
+            <Title order={1} size="h3" c="gold.3">
+              DM Screen
+            </Title>
+            <Badge variant="light" color="gold" ml="xs">
+              Session 12
+            </Badge>
+          </Group>
+          <Group gap="sm">
+            <TextInput
+              placeholder="Search monsters, spells, rules…"
+              leftSection={<IconSearch size={16} />}
+              w={300}
+              visibleFrom="sm"
+            />
+            <ActionIcon variant="subtle" color="gray" size="lg" aria-label="Settings">
+              <IconSettings size={20} />
+            </ActionIcon>
+          </Group>
+        </Group>
+      </AppShell.Header>
+
+      <AppShell.Main>
+        <Grid>
+          <Grid.Col span={{ base: 12, md: 8 }}>
+            <InitiativeTracker />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <DiceRoller />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 5 }}>
+            <StatBlock />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 7 }}>
+            <Grid>
+              <Grid.Col span={12}>
+                <PartyOverview />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, lg: 6 }}>
+                <Conditions />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, lg: 6 }}>
+                <SessionNotes />
+              </Grid.Col>
+            </Grid>
+          </Grid.Col>
+        </Grid>
+      </AppShell.Main>
+    </AppShell>
   )
 }
 

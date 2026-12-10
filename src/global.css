@@ -1,0 +1,15 @@
+/* A faint red glow at the top of the page, like the D&D Beyond / Demiplane hero areas. */
+body {
+  background:
+    radial-gradient(ellipse at top, rgba(156, 12, 26, 0.18), transparent 60%),
+    var(--mantine-color-body);
+  background-attachment: fixed;
+}
+
+/* Gold section titles with an underline rule, the way stat blocks are styled. */
+.section-title {
+  color: var(--mantine-color-gold-4);
+  border-bottom: 2px solid var(--mantine-color-crimson-8);
+  padding-bottom: 4px;
+  letter-spacing: 0.04em;
+}

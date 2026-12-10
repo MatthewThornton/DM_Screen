@@ -10,6 +10,7 @@
     "import:srd": "node scripts/import-srd.ts"
   },
   "dependencies": {
+    "@3d-dice/dice-box": "1.1.4",
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@mantine/core": "^9.9.0",

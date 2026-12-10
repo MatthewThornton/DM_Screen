@@ -1,5 +1,6 @@
 import { ActionIcon, AppShell, Badge, Grid, Group, Stack, Text, TextInput, Title } from '@mantine/core'
 import { srdMeta } from './data/srd'
+import { DICE_OVERLAY_ID } from './dice/diceBox'
 import { IconSearch, IconSettings, IconShieldHalfFilled } from '@tabler/icons-react'
 import { Conditions } from './widgets/Conditions'
 import { DiceRoller } from './widgets/DiceRoller'
@@ -74,6 +75,8 @@ function App() {
           {srdMeta.attribution}
         </Text>
       </AppShell.Main>
+      {/* 3D dice roll across the whole screen (see src/dice/diceBox.ts). */}
+      <div id={DICE_OVERLAY_ID} />
     </AppShell>
   )
 }

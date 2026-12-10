@@ -25,7 +25,7 @@ import { describeMember, exportParty, importParty, isDemoMember, newMember, safe
 import { useParty } from '../party/PartyProvider'
 import { signed } from './statBlockFormat'
 
-export const AVATAR_COLORS = ['green', 'crimson', 'grape', 'gold', 'blue', 'teal', 'orange', 'pink']
+const AVATAR_COLORS = ['green', 'crimson', 'grape', 'gold', 'blue', 'teal', 'orange', 'pink']
 
 type NumberField = {
   [K in keyof PartyMember]: PartyMember[K] extends number ? K : never
@@ -319,7 +319,7 @@ export function PartySetup() {
 
       {party.length === 0 ? (
         <Text size="sm" c="dimmed" ta="center" py="md">
-          No characters yet. Add your party to use them in the other widgets.
+          No characters yet. Add your party to use them in Mob Attacks.
         </Text>
       ) : (
         <Table.ScrollContainer minWidth={400}>
@@ -432,7 +432,7 @@ export function PartySetup() {
         </Table.ScrollContainer>
       )}
       <Text size="xs" c="dimmed" mt="xs">
-        Click a character to edit. Saved in this browser (use Export to back it up or move it); the Party panel and Mob Attacks use this list.
+        Click a character to edit. Saved in this browser (use Export to back it up or move it); Mob Attacks uses this list.
       </Text>
 
       <Modal opened={dialog === 'import'} onClose={() => setDialog(null)} title="Import party" size="lg" centered>

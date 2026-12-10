@@ -476,7 +476,7 @@ export function MobAttacks() {
 
       <Group justify="space-between" mt="sm">
         <Text size="xs" c="dimmed">
-          Targets come from Party Setup; edit names, AC and cloaks there.
+          Targets come from Party Setup below; edit names, AC, cloaks and Shield there.
         </Text>
         <Stack gap={0} align="flex-end">
           <Button leftSection={<IconSkull size={16} />} onClick={roll} disabled={!damage || totalAttacks === 0}>

@@ -1,4 +1,5 @@
-import { ActionIcon, AppShell, Badge, Grid, Group, TextInput, Title } from '@mantine/core'
+import { ActionIcon, AppShell, Badge, Grid, Group, Text, TextInput, Title } from '@mantine/core'
+import { srdMeta } from './data/srd'
 import { IconSearch, IconSettings, IconShieldHalfFilled } from '@tabler/icons-react'
 import { Conditions } from './widgets/Conditions'
 import { DiceRoller } from './widgets/DiceRoller'
@@ -65,6 +66,9 @@ function App() {
             </Grid>
           </Grid.Col>
         </Grid>
+        <Text component="footer" size="xs" c="dimmed" ta="center" mt="xl" mb="xs" maw={900} mx="auto">
+          {srdMeta.attribution}
+        </Text>
       </AppShell.Main>
     </AppShell>
   )

@@ -1,0 +1,30 @@
+{
+ "srdVersion": "5.2.1",
+ "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+ "importedAt": "2026-12-10",
+ "sources": [
+  {
+   "name": "5e-bits/5e-srd-api",
+   "url": "https://github.com/5e-bits/5e-srd-api/tree/329763f57a6991391fd063aec7a42737b9042878/packages/5e-database/src/2024/en",
+   "note": "Monsters, spells, conditions and magic items. Pinned commit; MIT-licensed data project."
+  },
+  {
+   "name": "Open5e API",
+   "url": "https://api.open5e.com/v2/creatures/?document__key=srd-2024",
+   "note": "Printed initiative bonus per monster."
+  }
+ ],
+ "counts": {
+  "monsters": 341,
+  "spells": 339,
+  "conditions": 15,
+  "magicItems": 277
+ },
+ "knownGaps": [
+  "Data was reshaped for this app (fields renamed, URLs and images dropped). Text is unchanged, except that monster spell lists are rebuilt from the structured spellcasting data.",
+  "Rules glossary is not included: the 5e-bits data has none. Open5e has 2024 rules sections (not yet evaluated).",
+  "Legendary action uses per round (e.g. \"3, or 4 in lair\") are not in the source data.",
+  "Text cut short in the source data (ends with a colon, details missing): Sphinx of Valor (Roar); Vampire, Bat Form (Vampire Weakness); Vampire, Mist Form (Vampire Weakness); Vampire Spawn (Vampire Weakness); Vampire, Vampire Form (Vampire Weakness).",
+  "In Open5e's SRD 5.2 list but missing from the 5e-bits data: giant-fly, octopus."
+ ]
+}
